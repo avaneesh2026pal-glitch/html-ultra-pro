@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barber Style Pro</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ background:#101010;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+
+header{
+ background:#1b1b1b;
+ padding:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.logo{font-size:23px;color:gold;font-weight:bold}
+
+nav a{
+ color:white;
+ text-decoration:none;
+ margin-left:15px;
+}
+
+.hero{
+ text-align:center;
+ padding:75px 15px;
+ background:linear-gradient(#000a,#000a),
+ url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200') center/cover;
+}
+
+.hero h1{font-size:38px;margin-bottom:15px}
+.hero span{color:gold}
+.hero p{margin-bottom:22px;color:#ddd}
+
+button{
+ cursor:pointer;
+ border:0;
+ padding:12px 20px;
+ border-radius:5px;
+ background:gold;
+ font-weight:bold;
+}
+
+.section{padding:35px 15px}
+.section h2{text-align:center;margin-bottom:25px}
+.section h2 span{color:gold}
+
+.search{
+ display:block;
+ width:90%;
+ max-width:450px;
+ padding:14px;
+ margin:0 auto 20px;
+ background:#222;
+ color:white;
+ border:1px solid #555;
+ border-radius:6px;
+}
+
+.categories{
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-bottom:25px;
+}
+
+.categories button{
+ background:#292929;
+ color:white;
+}
+
+.categories button.active{
+ background:gold;
+ color:black;
+}
+
+.gallery{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+ gap:18px;
+}
+
+.card{
+ background:#222;
+ border-radius:10px;
+ overflow:hidden;
+ cursor:pointer;
+ transition:.3s;
+}
+
+.card:hover{transform:translateY(-5px)}
+
+.card img{
+ width:100%;
+ height:230px;
+ object-fit:cover;
+}
+
+.card h3{padding:14px;color:gold}
+.card p{padding:0 14px 15px;color:#bbb}
+
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#000e;
+ z-index:10;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+}
+
+.modal-box{
+ background:#222;
+ width:100%;
+ max-width:450px;
+ border-radius:12px;
+ overflow:hidden;
+ position:relative;
+}
+
+.modal-box img{
+ width:100%;
+ height:300px;
+ object-fit:cover;
+}
+
+.modal-content{padding:20px}
+.modal-content h2{color:gold;margin-bottom:12px}
+.modal-content p{line-height:1.6;color:#ddd}
+
+.close{
+ position:absolute;
+ right:12px;
+ top:12px;
+ background:gold;
+ color:black;
+ border:0;
+ border-radius:50%;
+ width:35px;
+ height:35px;
+ font-size:20px;
+}
+
+footer{
+ text-align:center;
+ background:#1b1b1b;
+ padding:25px;
+ color:#aaa;
+}
+
+@media(max-width:600px){
+ .hero h1{font-size:29px}
+ nav a{font-size:13px;margin-left:7px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">BARBER PRO</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#styles">Hairstyles</a>
+</nav>
+</header>
+
+<section class="hero" id="home">
+<h1>FIND YOUR <span>PERFECT LOOK</span></h1>
+<p>Discover the best men's hairstyles.</p>
+<a href="#styles"><button>Explore Now</button></a>
+</section>
+
+<section class="section" id="styles">
+
+<h2>HAIRSTYLE <span>COLLECTION</span></h2>
+
+<input class="search" id="search"
+placeholder="Search hairstyle..."
+oninput="showStyles()">
+
+<div class="categories">
+<button class="active" onclick="setCategory('All',this)">All</button>
+<button onclick="setCategory('Fade',this)">Fade</button>
+<button onclick="setCategory('Taper',this)">Taper</button>
+<button onclick="setCategory('Classic',this)">Classic</button>
+<button onclick="setCategory('Modern',this)">Modern</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+</section>
+
+<div class="modal" id="modal" onclick="closeModal(event)">
+<div class="modal-box">
+<button class="close" onclick="hideModal()">×</button>
+<img id="detailImg" src="" alt="Hairstyle">
+<div class="modal-content">
+<h2 id="detailTitle"></h2>
+<p id="detailDesc"></p>
+</div>
+</div>
+</div>
+
+<footer>
+© 2026 BARBER PRO | All Rights Reserved
+</footer>
+
+<script>
+
+const hairstyles = [
+["Low Fade","Fade","A clean low fade haircut for a modern look.","photo-1621605815971-fbc98d665033"],
+["Mid Fade","Fade","A balanced fade haircut with a stylish finish.","photo-1599351431202-1e0f0137899a"],
+["High Fade","Fade","A bold high fade hairstyle.","photo-1503951914875-452162b0f3f1"],
+["Skin Fade","Fade","A sharp skin fade haircut.","photo-1622286342621-4bd786c2447c"],
+["Taper Fade","Taper","A classic taper with modern styling.","photo-1621605815971-fbc98d665033"],
+["Low Taper","Taper","A subtle and clean taper style.","photo-1599351431202-1e0f0137899a"],
+["Classic Cut","Classic","A timeless everyday haircut.","photo-1503951914875-452162b0f3f1"],
+["Side Part","Classic","A smart side-parted hairstyle.","photo-1622286342621-4bd786c2447c"],
+["Buzz Cut","Modern","A simple and minimal hairstyle.","photo-1621605815971-fbc98d665033"],
+["Undercut","Modern","A bold undercut hairstyle.","photo-1599351431202-1e0f0137899a"],
+["Pompadour","Modern","A stylish volume-focused hairstyle.","photo-1503951914875-452162b0f3f1"],
+["Quiff","Modern","A textured quiff hairstyle.","photo-1622286342621-4bd786c2447c"],
+["Crew Cut","Classic","A neat and practical haircut.","photo-1621605815971-fbc98d665033"],
+["French Crop","Modern","A textured crop hairstyle.","photo-1599351431202-1e0f0137899a"],
+["Textured Crop","Modern","A modern textured hairstyle.","photo-1503951914875-452162b0f3f1"],
+["Curly Fade","Fade","A curly hairstyle with faded sides.","photo-1622286342621-4bd786c2447c"],
+["Ivy League","Classic","A smart and polished haircut.","photo-1621605815971-fbc98d665033"],
+["Slick Back","Modern","A smooth brushed-back hairstyle.","photo-1599351431202-1e0f0137899a"],
+["Comb Over","Classic","A clean comb-over hairstyle.","photo-1503951914875-452162b0f3f1"],
+["Modern Fringe","Modern","A fashionable fringe haircut.","photo-1622286342621-4bd786c2447c"]
+];
+
+let category="All";
+
+function showStyles(){
+
+const search=document.getElementById("search")
+.value.toLowerCase();
+
+const gallery=document.getElementById("gallery");
+
+gallery.innerHTML="";
+
+const filtered=hairstyles.filter(style=>
+(style[0].toLowerCase().includes(search) ||
+style[1].toLowerCase().includes(search)) &&
+(category==="All" || style[1]===category)
+);
+
+filtered.forEach((style)=>{
+
+const card=document.createElement("div");
+card.className="card";
+
+const img=document.createElement("img");
+img.src="https://images.unsplash.com/"+style[3]+"?w=500";
+img.alt=style[0];
+img.loading="lazy";
+
+const title=document.createElement("h3");
+title.textContent=style[0];
+
+const desc=document.createElement("p");
+desc.textContent=style[2];
+
+card.append(img,title,desc);
+
+card.onclick=()=>openModal(style);
+
+gallery.appendChild(card);
+
+});
+
+if(filtered.length===0){
+gallery.innerHTML="<p>No hairstyle found!</p>";
+}
+
+}
+
+function setCategory(value,btn){
+category=value;
+
+document.querySelectorAll(".categories button")
+.forEach(b=>b.classList.remove("active"));
+
+btn.classList.add("active");
+showStyles();
+}
+
+function openModal(style){
+
+document.getElementById("detailImg").src=
+"https://images.unsplash.com/"+style[3]+"?w=900";
+
+document.getElementById("detailTitle").textContent=style[0];
+
+document.getElementById("detailDesc").textContent=
+"Category: "+style[1]+". "+style[2];
+
+document.getElementById("modal").style.display="flex";
+
+}
+
+function hideModal(){
+document.getElementById("modal").style.display="none";
+}
+
+function closeModal(event){
+if(event.target.id==="modal") hideModal();
+}
+
+showStyles();
+
+</script>
+
+</body>
+</html>
